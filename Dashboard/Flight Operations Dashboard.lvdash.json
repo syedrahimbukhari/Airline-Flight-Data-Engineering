@@ -1,0 +1,530 @@
+{
+  "datasets": [
+    {
+      "name": "7d89bf83",
+      "displayName": "KPI_Total_Flights",
+      "queryLines": [
+        "-- Total flights by date\n",
+        "SELECT\n",
+        "  FLIGHT_DATE,\n",
+        "  total_flights\n",
+        "FROM\n",
+        "  workspace.default.gold_daily_flight_summary\n",
+        "ORDER BY\n",
+        "  FLIGHT_DATE;"
+      ]
+    },
+    {
+      "name": "c19ceae0",
+      "displayName": "KPI_Cancellation_Rate",
+      "queryLines": [
+        "-- Calculate overall cancellation rate\r\n",
+        "\r\n",
+        "SELECT\n",
+        "    ROUND(\n",
+        "        SUM(cancelled_flights) * 100.0 /\n",
+        "        SUM(total_flights),\n",
+        "        2\n",
+        "    ) AS cancellation_rate\n",
+        "FROM workspace.default.gold_daily_flight_summary;"
+      ]
+    },
+    {
+      "name": "a808ea8b",
+      "displayName": "KPI_On_Time_Arrival",
+      "queryLines": [
+        "-- Calculate overall on-time arrival percentage\r\n",
+        "\r\n",
+        "SELECT\r\n",
+        "    ROUND(\r\n",
+        "        SUM(on_time_arrivals) * 100.0 /\r\n",
+        "        SUM(flights_with_arrival_data),\r\n",
+        "        2\r\n",
+        "    ) AS on_time_arrival_percentage\r\n",
+        "FROM workspace.default.gold_daily_flight_summary;"
+      ]
+    },
+    {
+      "name": "ac39e1db",
+      "displayName": "Top_10_Airlines",
+      "queryLines": [
+        "-- Identify the top 10 airlines by flight volume\r\n",
+        "\r\n",
+        "SELECT\r\n",
+        "    airline,\r\n",
+        "    total_flights\r\n",
+        "FROM workspace.default.gold_airline_performance\r\n",
+        "ORDER BY total_flights DESC\r\n",
+        "LIMIT 10;"
+      ]
+    },
+    {
+      "name": "b3b3ccd5",
+      "displayName": "Top_10_Busiest_Airports",
+      "queryLines": [
+        "-- Identify the top 10 busiest airports\r\n",
+        "\r\n",
+        "SELECT\r\n",
+        "    IATA_CODE,\r\n",
+        "    AIRPORT,\r\n",
+        "    total_airport_flights\r\n",
+        "FROM workspace.default.gold_airport_performance\r\n",
+        "ORDER BY total_airport_flights DESC\r\n",
+        "LIMIT 10;"
+      ]
+    },
+    {
+      "name": "384b3272",
+      "displayName": "Top_10_Busiest_Routes",
+      "queryLines": [
+        "-- Identify the top 10 busiest flight routes\r\n",
+        "\r\n",
+        "SELECT\r\n",
+        "    origin_airport,\r\n",
+        "    destination_airport,\r\n",
+        "    CONCAT(origin_airport, ' → ', destination_airport) AS route,\r\n",
+        "    total_flights\r\n",
+        "FROM workspace.default.gold_route_performance\r\n",
+        "ORDER BY total_flights DESC\r\n",
+        "LIMIT 10;"
+      ]
+    },
+    {
+      "name": "37a829b9",
+      "displayName": "Daily_Flight_Volume_Trend",
+      "queryLines": [
+        "-- Analyze daily flight volume trends\r\n",
+        "\r\n",
+        "SELECT\r\n",
+        "    FLIGHT_DATE,\r\n",
+        "    total_flights\r\n",
+        "FROM workspace.default.gold_daily_flight_summary\r\n",
+        "ORDER BY FLIGHT_DATE;"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "a05c5eea",
+      "displayName": "Flight Operations Dashboard",
+      "layout": [
+        {
+          "widget": {
+            "name": "fcc7d00f",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "7d89bf83",
+                  "fields": [
+                    {
+                      "name": "sum(total_flights)",
+                      "expression": "SUM(`total_flights`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Total Flights",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(total_flights)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "511491cf",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "c19ceae0",
+                  "fields": [
+                    {
+                      "name": "sum(cancellation_rate)",
+                      "expression": "SUM(`cancellation_rate`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "`Cancellation Rate`**&#32;(%)**",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(cancellation_rate)",
+                  "format": {
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "places": 2,
+                      "type": "exact"
+                    },
+                    "type": "number-plain"
+                  },
+                  "formatTemplate": "{{ @formatted }}%"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 1,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "dc360a99",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "a808ea8b",
+                  "fields": [
+                    {
+                      "name": "sum(on_time_arrival_percentage)",
+                      "expression": "SUM(`on_time_arrival_percentage`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "**On-Time Arrival (%)**",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(on_time_arrival_percentage)",
+                  "format": {
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "places": 2,
+                      "type": "exact"
+                    },
+                    "type": "number-plain"
+                  },
+                  "formatTemplate": "{{ @formatted }}%"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 1,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "e0a66770",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ac39e1db",
+                  "fields": [
+                    {
+                      "name": "airline",
+                      "expression": "`airline`"
+                    },
+                    {
+                      "name": "sum(total_flights)",
+                      "expression": "SUM(`total_flights`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Top 10 Airlines by Flight Volume",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "airline",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(total_flights)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 5,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "top-10-busiest-airports",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "b3b3ccd5",
+                  "fields": [
+                    {
+                      "name": "IATA_CODE",
+                      "expression": "`IATA_CODE`"
+                    },
+                    {
+                      "name": "sum(total_airport_flights)",
+                      "expression": "SUM(`total_airport_flights`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Top 10 Busiest Airports",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "IATA_CODE",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(total_airport_flights)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 5,
+            "width": 5,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "top-10-busiest-flight-routes",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "384b3272",
+                  "fields": [
+                    {
+                      "name": "route",
+                      "expression": "`route`"
+                    },
+                    {
+                      "name": "sum(total_flights)",
+                      "expression": "SUM(`total_flights`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "**Top 10 Busiest Flight Routes**",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "route",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(total_flights)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 11,
+            "width": 5,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "daily-flight-volume-trend",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "37a829b9",
+                  "fields": [
+                    {
+                      "name": "daily(FLIGHT_DATE)",
+                      "expression": "DATE_TRUNC(\"DAY\", `FLIGHT_DATE`)"
+                    },
+                    {
+                      "name": "sum(total_flights)",
+                      "expression": "SUM(`total_flights`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Daily Flight Volume Trend",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "daily(FLIGHT_DATE)",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(total_flights)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 11,
+            "width": 5,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "961557ac",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "<span style=\"text-align:center;display:block;\">**`Analysis of airline, airport, route and daily flight operations using 2015 flight data`**</span>"
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 1
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
